@@ -1,3 +1,4 @@
+/*
 package com.flashsale.order.scheduler;
 
 import com.flashsale.order.entity.OutboxEvent;
@@ -38,3 +39,4 @@ public class OutboxPublisher {
         }
     }
 }
+*/

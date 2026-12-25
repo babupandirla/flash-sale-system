@@ -7,6 +7,7 @@ import com.flashsale.order.entity.Order;
 import com.flashsale.order.entity.OutboxEvent;
 import com.flashsale.order.repository.OrderRepository;
 import com.flashsale.order.repository.OutboxRepository;
+import io.micrometer.tracing.Tracer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -46,6 +47,7 @@ public class OrderService {
     private final OutboxRepository outboxRepository;
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
+    private final Tracer tracer;
 
     @Transactional
     public Order createOrder(String idempotencyKey, CreateOrderRequest request) {
@@ -105,6 +107,12 @@ public class OrderService {
             outbox.setAggregateType("ORDER");
             outbox.setAggregateId(order.getId());
             outbox.setEventType("OrderCreated");
+            String traceparent = null;
+            if (tracer.currentSpan() != null) {
+                var ctx = tracer.currentSpan().context();
+                traceparent = String.format("00-%s-%s-01", ctx.traceId(), ctx.spanId());
+            }
+            outbox.setTraceparent(traceparent);
             outbox.setPayload(objectMapper.writeValueAsString(eventPayload));
             outboxRepository.save(outbox);
 

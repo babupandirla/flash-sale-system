@@ -34,4 +34,8 @@ public class OutboxEvent {
 
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
+
+    @Column(length = 128)
+    private String traceparent; // Stores W3C traceparent header (e.g., 00-<traceId>-<spanId>-01)
+
 }
